@@ -11,7 +11,6 @@ summary(df) #fehlende Werte
 nrow(df)
 
 
-
 # Einfaktorielle ANOVA ----------------------------------------------------
 
 df$change_bdi = df$BDI_T0 - df$BDI_T1
@@ -74,6 +73,7 @@ save_as_docx(ft1, path = "Tabelle_1.docx")
 
 
 # Empfehlung: afex
+library(afex)
 av2 = aov_ez(data = df, id = "ID", between = c("Klinik", "Gruppe"), dv = "change_bdi")
 
 emmeans(av2, pairwise ~ Klinik)
@@ -103,8 +103,13 @@ shapiro.test(rstandard(mod))
 # Homoskedastizität
 plot(mod, 1, cex = 2)
 
+library(lmtest)
+bptest(mod) #Breusch-Pagan test
+
 # Multikollinearität
-olsrr::ols_vif_tol(mod)
+library(olsrr)
+ols_vif_tol(mod) # VIF unter 10, im schnitt nicht substatntiell größer als 1
+# Tolernace niedriger als 0.2
 
 library(performance)
 check_model(mod)
